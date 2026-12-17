@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartPark – Smart Parking Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/base.css">
+  <style>
+    html { scroll-behavior: smooth; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navigation */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 70px; gap: 16px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 19px; color: var(--navy); letter-spacing: -0.3px;
+    }
+    .logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      color: #fff; display: grid; place-items: center;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a { color: var(--mut); font-weight: 500; font-size: 14px; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--navy); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-actions .btn { height: 40px; padding: 0 16px; font-size: 13.5px; }
+    .menu-btn {
+      display: none; width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid var(--line); background: #fff; place-items: center;
+    }
+    .mobile-nav {
+      display: none; padding: 12px 24px 18px; border-top: 1px solid var(--line); background: #fff;
+      flex-direction: column; gap: 10px;
+    }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a { padding: 8px 0; font-weight: 500; color: var(--navy); }
+
+    /* Hero */
+    .hero-wrap {
+      background: radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.08), transparent 45%),
+                  linear-gradient(180deg, #FFFFFF 0%, var(--bg) 100%);
+      padding: 56px 0 72px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 48px; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--blue-soft); color: var(--blue);
+      padding: 6px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .hero h1 {
+      font-size: 48px; line-height: 1.08; letter-spacing: -1.4px;
+      color: var(--navy); margin: 0 0 18px; font-weight: 800;
+    }
+    .hero .lead { color: var(--mut); font-size: 17px; line-height: 1.6; margin: 0 0 28px; max-width: 520px; }
+
+    /* Search Bar */
+    .hero-search {
+      display: flex; gap: 8px; background: #fff; padding: 8px;
+      border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow-md);
+      margin-bottom: 22px; max-width: 540px;
+    }
+    .hero-search input {
+      flex: 1; border: 0; padding: 0 12px; font-size: 14.5px; background: transparent; min-width: 0;
+    }
+    .hero-search input:focus { outline: none; }
+    .hero-search select {
+      border: 1px solid var(--line); border-radius: 10px; padding: 0 10px;
+      background: var(--bg); font-size: 13px; font-weight: 500; height: 42px;
+    }
+    .hero-search .btn { height: 42px; padding: 0 20px; flex: none; }
+
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .cta .btn { height: 48px; padding: 0 22px; font-size: 14.5px; }
+
+    .hero-metrics {
+      display: flex; gap: 28px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .hero-metrics div b { display: block; font-size: 22px; color: var(--navy); letter-spacing: -0.5px; }
+    .hero-metrics div span { font-size: 12.5px; color: var(--mut); }
+
+    /* Live Preview Card */
+    .live-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 22px;
+      padding: 24px; box-shadow: var(--shadow-lg);
+    }
+    .live-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .live-head h2 { font-size: 16px; margin: 0; color: var(--navy); }
+    .live-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 0; border-bottom: 1px solid var(--line);
+    }
+    .live-row:last-of-type { border-bottom: 0; }
+    .live-row b { display: block; color: var(--navy); font-size: 14.5px; }
+    .live-row small { color: var(--mut); font-size: 12.5px; }
+    .legend-mini {
+      display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--mut);
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .legend-mini span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-mini i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Sections */
+    .section { padding: 72px 0; }
+    .section.white { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .sec-head { text-align: center; max-width: 620px; margin: 0 auto 44px; }
+    .sec-head .eyebrow {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--blue); margin-bottom: 8px;
+    }
+    .sec-head h2 { font-size: 32px; color: var(--navy); margin: 0 0 10px; letter-spacing: -0.6px; }
+    .sec-head p { color: var(--mut); font-size: 15.5px; margin: 0; }
+
+    /* Grids */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+    .step-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+      box-shadow: var(--shadow-sm); transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .step-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--blue-soft); color: var(--blue);
+      display: grid; place-items: center; font-weight: 700; font-size: 15px; margin-bottom: 16px;
+    }
+    .step-card h3 { margin: 0 0 8px; font-size: 16px; color: var(--navy); }
+    .step-card p { margin: 0; color: var(--mut); font-size: 13.5px; line-height: 1.55; }
+
+    .feat-card {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+    }
+    .feat-ico {
+      width: 42px; height: 42px; border-radius: 12px; background: var(--navy); color: #fff;
+      display: grid; place-items: center; margin-bottom: 16px;
+    }
+    .feat-card h3 { margin: 0 0 8px; font-size: 16.5px; color: var(--navy); }
+    .feat-card p { margin: 0; color: var(--mut); font-size: 13.5px; line-height: 1.55; }
+
+    /* Location Cards */
+    .loc-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .loc-card:hover { border-color: #CBD5E1; box-shadow: var(--shadow-md); }
+    .loc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .loc-top h3 { margin: 0; font-size: 17px; color: var(--navy); }
+    .loc-meta { color: var(--mut); font-size: 13px; }
+    .loc-bar { height: 7px; border-radius: 99px; background: #E2E8F0; overflow: hidden; }
+    .loc-bar i { display: block; height: 100%; border-radius: 99px; }
+    .loc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 6px; }
+    .loc-rate b { font-size: 18px; color: var(--navy); }
+    .loc-rate span { font-size: 12.5px; color: var(--mut); }
+
+    /* Pricing */
+    .price-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 28px;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+    }
+    .price-card.featured {
+      border: 2px solid var(--blue); box-shadow: var(--shadow-md); position: relative;
+    }
+    .price-tag {
+      position: absolute; top: -12px; right: 20px; background: var(--blue); color: #fff;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+    }
+    .price-card h3 { margin: 0 0 6px; font-size: 18px; color: var(--navy); }
+    .price-val { font-size: 34px; font-weight: 800; color: var(--navy); margin: 12px 0; letter-spacing: -1px; }
+    .price-val small { font-size: 14px; font-weight: 500; color: var(--mut); }
+    .price-list { list-style: none; padding: 0; margin: 14px 0 22px; display: flex; flex-direction: column; gap: 10px; color: var(--mut); font-size: 13.5px; }
+    .price-list li { display: flex; align-items: center; gap: 8px; }
+    .promo-banner {
+      margin-top: 28px; background: var(--blue-soft); border: 1px solid #BFDBFE;
+      border-radius: 16px; padding: 18px 22px; display: flex; justify-content: space-between;
+      align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .promo-codes { display: flex; gap: 8px; flex-wrap: wrap; }
+    .promo-chip {
+      background: #fff; border: 1px dashed var(--blue); color: var(--navy);
+      padding: 6px 12px; border-radius: 8px; font-family: ui-monospace, Menlo, monospace;
+      font-weight: 700; font-size: 12.5px;
+    }
+
+    /* Testimonials */
+    .quote-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .quote-card p { margin: 0 0 18px; color: var(--ink); font-size: 14px; line-height: 1.6; }
+    .quote-who { display: flex; align-items: center; gap: 12px; }
+    .q-av {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--blue-soft); color: var(--blue);
+      display: grid; place-items: center; font-weight: 700; font-size: 13px;
+    }
+    .quote-who b { display: block; font-size: 13.5px; color: var(--navy); }
+    .quote-who span { font-size: 12px; color: var(--mut); }
+
+    /* FAQ */
+    .faq-list { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details.faq-item {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px;
+    }
+    details.faq-item summary {
+      font-weight: 600; color: var(--navy); cursor: pointer; list-style: none;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item p { margin: 12px 0 0; color: var(--mut); font-size: 14px; line-height: 1.6; }
+
+    /* Footer */
+    footer {
+      background: var(--navy); color: #CBD5E1; padding: 48px 0 28px;
+    }
+    .foot-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 36px; }
+    .foot-brand { color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    footer h4 { color: #fff; font-size: 13.5px; margin: 0 0 12px; }
+    footer a { display: block; color: #94A3B8; font-size: 13.5px; margin-bottom: 8px; }
+    footer a:hover { color: #fff; }
+    .foot-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 20px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: #94A3B8;
+    }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; gap: 32px; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .foot-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .menu-btn { display: grid; }
+    }
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 34px; }
+      .hero-search { flex-direction: column; }
+      .grid-4, .grid-3, .grid-2, .foot-grid { grid-template-columns: 1fr; }
+      .nav-actions .btn.ghost-hide { display: none; }
+      .section { padding: 52px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="/">
+        <span class="logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V7h4.5a3.5 3.5 0 0 1 0 7H9"/></svg>
+        </span>
+        SmartPark
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#locations">Locations</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn ghost-hide" href="/admin">Admin sign in</a>
+        <a class="btn primary" href="/app">Open App</a>
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-nav" id="mobileNav">
+      <a href="#how-it-works">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#locations">Locations</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="/admin">Admin sign in</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-wrap">
+      <div class="container hero">
+        <div>
+          <div class="badge"><span class="dot"></span> Live sensor network · Academic Demo</div>
+          <h1>Find a spot.<br>Reserve it. Park faster.</h1>
+          <p class="lead">SmartPark connects drivers with real-time parking availability, interactive slot selection, instant digital tickets, and unified gate &amp; cashier management.</p>
+
+          <form class="hero-search" id="heroSearch">
+            <input id="qHome" type="search" placeholder="Search lot or zone (e.g. Central, Riverside, VIP)..." aria-label="Search parking location">
+            <select id="typeHome" aria-label="Vehicle type">
+              <option value="all">All vehicles</option>
+              <option value="car">Car</option>
+              <option value="motorbike">Motorbike</option>
+              <option value="ev">EV</option>
+              <option value="truck">Truck</option>
+            </select>
+            <button type="submit" class="btn primary">Search</button>
+          </form>
+
+          <div class="cta">
+            <a class="btn primary" href="/app">Book a parking spot</a>
+            <a class="btn navy" href="/admin">Open Admin Console</a>
+          </div>
+
+          <div class="hero-metrics" id="heroMetrics">
+            <div><b id="mLots">--</b><span>Parking lots</span></div>
+            <div><b id="mFree">--</b><span>Available spaces now</span></div>
+            <div><b id="mRate">From $0.50</b><span>Hourly rate</span></div>
+          </div>
+        </div>
+
+        <div class="live-card" aria-live="polite">
+          <div class="live-head">
+            <h2>Live lot availability</h2>
+            <span class="pill green">Real-time</span>
+          </div>
+          <div id="heroLots">
+            <div class="skel" style="height:56px;margin-bottom:10px"></div>
+            <div class="skel" style="height:56px;margin-bottom:10px"></div>
+            <div class="skel" style="height:56px"></div>
+          </div>
+          <div class="legend-mini">
+            <span><i style="background:var(--green)"></i> Available</span>
+            <span><i style="background:var(--red)"></i> Occupied</span>
+            <span><i style="background:var(--amber)"></i> Reserved</span>
+            <span><i style="background:var(--grey)"></i> Maintenance</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow">How it works</div>
+          <h2>From search to parked in 4 simple steps</h2>
+          <p>Designed for fast daily commutes, campus parking, and airport trips.</p>
+        </div>
+        <div class="grid-4">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Search &amp; filter</h3>
+            <p>Browse nearby parking lots by distance, hourly rate, and vehicle type compatibility.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Pick your exact slot</h3>
+            <p>Choose your arrival time, duration, zone, and exact color-coded parking space.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>Simulated checkout</h3>
+            <p>Apply a promo code and pay via KHQR, ABA Pay, Wing, Card, or Cash at cashier.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h3>Scan &amp; track session</h3>
+            <p>Use your digital ticket at the gate, navigate to your slot, and monitor your live timer.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section white" id="features">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow">Platform features</div>
+          <h2>Everything needed for smart parking operations</h2>
+          <p>Both customer self-service and full lot administration run on one synchronized system.</p>
+        </div>
+        <div class="grid-3">
+          <div class="feat-card">
+            <div class="feat-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <h3>Color-coded slot grid</h3>
+            <p>Instant visual status for every slot: Green (Available), Red (Occupied), Yellow (Reserved), and Gray (Maintenance).</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <h3>10-minute hold &amp; live timer</h3>
+            <p>Pending bookings hold your slot for 10 minutes. Active sessions track elapsed time and 15-minute overtime grace.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+            </div>
+            <h3>Admin, Gate &amp; Cashier</h3>
+            <p>Real-time analytics, ANPR gate verification, barrier overrides, shift cash reconciliation, and 80% refund handling.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="locations">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow">Parking locations</div>
+          <h2>Live availability across Phnom Penh</h2>
+          <p>Filter or click any location to view zones and reserve an available space.</p>
+        </div>
+        <div class="grid-2" id="locationsGrid">
+          <div class="skel" style="height:170px"></div>
+          <div class="skel" style="height:170px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section white" id="pricing">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow">Transparent pricing</div>
+          <h2>Simple hourly rates with zero hidden fees</h2>
+          <p>Rates vary by parking lot and zone. Cancel 1+ hour before arrival for an 80% refund.</p>
+        </div>
+        <div class="grid-3">
+          <div class="price-card">
+            <h3>Campus &amp; Standard</h3>
+            <p class="mut" style="margin:0">Everyday commuter &amp; student parking</p>
+            <div class="price-val">$0.50 – $1.00 <small>/ hour</small></div>
+            <ul class="price-list">
+              <li>✓ Zone A, B, C &amp; Basement 1</li>
+              <li>✓ Car &amp; Motorbike spaces</li>
+              <li>✓ 15-minute overtime grace period</li>
+              <li>✓ Digital QR ticket included</li>
+            </ul>
+            <a class="btn block" href="/app">Choose Standard Lot</a>
+          </div>
+
+          <div class="price-card featured">
+            <span class="price-tag">Popular</span>
+            <h3>EV Charging &amp; Riverside</h3>
+            <p class="mut" style="margin:0">24/7 access with dedicated EV bays</p>
+            <div class="price-val">$0.75 – $1.50 <small>/ hour</small></div>
+            <ul class="price-list">
+              <li>✓ Dedicated EV Charging slots</li>
+              <li>✓ 24-hour gated security</li>
+              <li>✓ Instant slot navigation map</li>
+              <li>✓ Promo code discounts supported</li>
+            </ul>
+            <a class="btn primary block" href="/app">Book EV / 24h Lot</a>
+          </div>
+
+          <div class="price-card">
+            <h3>VIP &amp; Priority</h3>
+            <p class="mut" style="margin:0">Closest to entrances &amp; elevators</p>
+            <div class="price-val">$2.50 – $3.00 <small>/ hour</small></div>
+            <ul class="price-list">
+              <li>✓ Extra-wide priority bays</li>
+              <li>✓ Direct Gate 1 express access</li>
+              <li>✓ 80% refund on early cancellation</li>
+              <li>✓ Priority cashier support</li>
+            </ul>
+            <a class="btn block" href="/app">Reserve VIP Slot</a>
+          </div>
+        </div>
+
+        <div class="promo-banner">
+          <div>
+            <b style="color:var(--navy);font-size:15px">Try our demo promo codes at checkout</b>
+            <div class="mut" style="font-size:13px">Payments are simulated for academic demonstration — no real money is transferred.</div>
+          </div>
+          <div class="promo-codes">
+            <span class="promo-chip">WELCOME10 (10% off)</span>
+            <span class="promo-chip">MALL2H (2 hrs free @ Central)</span>
+            <span class="promo-chip">WEEKEND15 (15% off Sat–Sun)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="testimonials">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow">User feedback</div>
+          <h2>Built for drivers, operators, and campus teams</h2>
+        </div>
+        <div class="grid-3">
+          <div class="quote-card">
+            <p>"Being able to see which exact slots are green before driving to Central Market saves me at least 15 minutes every morning."</p>
+            <div class="quote-who"><div class="q-av">CB</div><div><b>Chhat Borey</b><span>Daily Commuter</span></div></div>
+          </div>
+          <div class="quote-card">
+            <p>"The gate operator screen and cashier shift reconciliation make it easy to verify tickets and handle refunds with one PIN."</p>
+            <div class="quote-who"><div class="q-av">RO</div><div><b>Rattanak Oum</b><span>Lot Cashier</span></div></div>
+          </div>
+          <div class="quote-card">
+            <p>"Campus Lot pricing at $0.50/hour with motorbike and EV filters is super clear. The live session timer helps avoid overtime."</p>
+            <div class="quote-who"><div class="q-av">SN</div><div><b>Srey Neang</b><span>University Student</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section white" id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow">FAQ</div>
+          <h2>Frequently asked questions</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Are payments on SmartPark real? <span>+</span></summary>
+            <p>No. SmartPark is a university school project demonstration. Payment methods (KHQR, ABA Pay, Wing, Card, and Cash at cashier) are simulated and no real money is transferred.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How long is my slot held while I complete payment? <span>+</span></summary>
+            <p>Once you create a reservation, your chosen slot is held for 10 minutes. If payment isn’t completed before the timer runs out, the slot is automatically released.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What is the cancellation and refund policy? <span>+</span></summary>
+            <p>If you cancel a confirmed booking at least 1 hour before your scheduled arrival time, you receive an 80% refund. Pending bookings can be cancelled at no charge.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does overtime work? <span>+</span></summary>
+            <p>Every booking includes a 15-minute grace period after your booked end time. Beyond that, overtime is calculated at $1.00 per hour.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I access the Admin Console? <span>+</span></summary>
+            <p>Click "Admin sign in" in the top bar (or visit <code>/admin</code>) and sign in with the demo credentials: username <code>admin</code> and password <code>admin123</code>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="foot-grid">
+        <div>
+          <div class="foot-brand">
+            <span class="logo" style="width:32px;height:32px;font-size:15px">P</span>
+            SmartPark
+          </div>
+          <p style="font-size:13.5px;line-height:1.6;margin:0;max-width:300px">
+            Smart parking management platform — university software project featuring a mobile-first customer app, real-time slot map, and admin operations console.
+          </p>
+        </div>
+        <div>
+          <h4>Applications</h4>
+          <a href="/app">Customer Web App</a>
+          <a href="/app#/map">Interactive Lot Map</a>
+          <a href="/admin">Admin Console</a>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <a href="#how-it-works">How it works</a>
+          <a href="#locations">Parking locations</a>
+          <a href="#pricing">Pricing &amp; Promos</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div>
+          <h4>Demo Info</h4>
+          <a href="/admin">Admin: admin / admin123</a>
+          <a href="/app">Demo User: Chhat Borey</a>
+          <span style="display:block;color:#94A3B8;font-size:13px">Manager PIN: 1234</span>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 SmartPark — Academic School Project Demo</span>
+        <span>Simulated payments · No real transactions processed</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script>
+    const menuBtn = $('#menuBtn'), mobileNav = $('#mobileNav');
+    menuBtn.addEventListener('click', () => {
+      const open = mobileNav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open);
+    });
+    mobileNav.addEventListener('click', e => {
+      if (e.target.tagName === 'A') { mobileNav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+    });
+
+    let allLots = [];
+    function renderLots(list) {
+      const heroEl = $('#heroLots'), gridEl = $('#locationsGrid');
+      if (!list.length) {
+        gridEl.innerHTML = '<div class="loc-card" style="grid-column:1/-1;text-align:center"><b>No matching lots found</b><span class="mut">Try clearing your search or selecting All vehicles.</span></div>';
+        return;
+      }
+      heroEl.innerHTML = allLots.map(x => {
+        const cls = x.free === 0 ? 'red' : x.free / x.total > 0.25 ? 'green' : 'amber';
+        return `<a class="live-row" href="/app#/lot/${esc(x.id)}">
+          <div><b>${esc(x.name)}</b><small>${x.distance} km · ${money(x.rate)}/hr · ${esc(x.hours)}</small></div>
+          <span class="pill ${cls}">${x.free === 0 ? 'Full' : x.free + ' free'}</span>
+        </a>`;
+      }).join('');
+
+      gridEl.innerHTML = list.map(x => {
+        const pct = Math.round((x.taken / Math.max(1, x.total)) * 100);
+        const barColor = pct < 70 ? 'var(--green)' : pct < 95 ? 'var(--amber)' : 'var(--red)';
+        const cls = x.free === 0 ? 'red' : x.free / x.total > 0.25 ? 'green' : 'amber';
+        return `<div class="loc-card">
+          <div class="loc-top">
+            <div><h3>${esc(x.name)}</h3><div class="loc-meta">${esc(x.address)} · ${x.distance} km</div></div>
+            <span class="pill ${cls}">${x.free === 0 ? 'Full' : x.free + ' / ' + x.total + ' free'}</span>
+          </div>
+          <div class="loc-meta">Vehicles: ${esc(x.vehicles.join(', '))} &nbsp;·&nbsp; Hours: ${esc(x.hours)}</div>
+          <div class="loc-bar"><i style="width:${pct}%;background:${barColor}"></i></div>
+          <div class="loc-foot">
+            <div class="loc-rate"><b>${money(x.rate)}</b> <span>/ hour</span></div>
+            <a class="btn ${x.free === 0 ? '' : 'primary'}" href="${x.free === 0 ? '/app' : '/app#/lot/' + esc(x.id)}">${x.free === 0 ? 'View nearby' : 'Select slot'}</a>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function applyFilter() {
+      const q = ($('#qHome').value || '').trim().toLowerCase();
+      const t = $('#typeHome').value;
+      const typeMap = { car: 'Car', motorbike: 'Motorbike', ev: 'EV', truck: 'Truck' };
+      const filtered = allLots.filter(l => {
+        const okType = t === 'all' || l.vehicles.includes(typeMap[t]);
+        const okText = !q || (l.name + ' ' + l.address + ' ' + (l.zones || []).join(' ')).toLowerCase().includes(q);
+        return okType && okText;
+      });
+      renderLots(filtered);
+    }
+
+    $('#heroSearch').addEventListener('submit', e => {
+      e.preventDefault();
+      applyFilter();
+      $('#locations').scrollIntoView({ behavior: 'smooth' });
+    });
+    $('#qHome').addEventListener('input', applyFilter);
+    $('#typeHome').addEventListener('change', applyFilter);
+
+    api('/api/lots').then(lots => {
+      allLots = lots;
+      $('#mLots').textContent = lots.length;
+      $('#mFree').textContent = lots.reduce((a, l) => a + l.free, 0);
+      const minRate = Math.min(...lots.map(l => l.rate));
+      $('#mRate').textContent = 'From ' + money(minRate);
+      renderLots(lots);
+    }).catch(() => {
+      $('#heroLots').innerHTML = '<p class="mut">Live availability is temporarily unavailable.</p>';
+      $('#locationsGrid').innerHTML = '<p class="mut">Could not load parking locations.</p>';
+    });
+  </script>
+</body>
+</html>
