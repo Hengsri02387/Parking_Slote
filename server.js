@@ -331,10 +331,19 @@ app.post('/api/admin/customers', (req, res) => {
 // reservations
 app.patch('/api/admin/customers/:id', (req, res) => {
   const c = db.customers.find(x => x.id === req.params.id); if (!c) return bad(res, 'Customer not found.', 404);
-  const m = String(req.body.membership || '').trim().replace(/\s+/g, ' ');
-  if (!m) return bad(res, 'Choose or type a membership.');
-  if (m.length > 30) return bad(res, 'Keep the membership under 30 characters.');
-  c.membership = m; save(); res.json(c);
+  const clean = v => String(v == null ? '' : v).trim().replace(/\s+/g, ' ');
+  const { name, phone, plate, visits, membership } = req.body;
+  if (name !== undefined) { const n = clean(name); if (!n) return bad(res, 'Enter the customer’s name.'); if (n.length > 60) return bad(res, 'Keep the name under 60 characters.'); c.name = n; }
+  if (phone !== undefined) { const p = clean(phone); if (p.length > 30) return bad(res, 'Keep the phone under 30 characters.'); c.phone = p; }
+  if (plate !== undefined) {
+    const p = clean(plate).toUpperCase(); if (!p) return bad(res, 'Enter a plate number.'); if (p.length > 20) return bad(res, 'Keep the plate under 20 characters.');
+    const hasVeh = Array.isArray(c.vehicles) && c.vehicles.length;
+    if (hasVeh) c.vehicles[0].plate = p;
+    if ('plate' in c || !hasVeh) c.plate = p;
+  }
+  if (visits !== undefined) { const v = Number(visits); if (!Number.isInteger(v) || v < 0) return bad(res, 'Visits must be a whole number, 0 or more.'); c.visits = v; }
+  if (membership !== undefined) { const m = clean(membership); if (!m) return bad(res, 'Choose or type a membership.'); if (m.length > 30) return bad(res, 'Keep the membership under 30 characters.'); c.membership = m; }
+  save(); res.json(c);
 });
 
 const adminRes = r => ({ id: r.id, customer: custName(r.customerId), lot: lotOf(r.lotId).name.replace(/ (Lot|Parking|Garage)$/, ''), code: r.code, arrival: r.arrival, hours: r.hours, status: r.status[0].toUpperCase() + r.status.slice(1), amount: r.amount });

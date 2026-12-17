@@ -257,7 +257,7 @@ document.addEventListener('click', async e => {
     return;
   }
   const b = e.target.closest('[data-do]'); if (!b) return; const row = b.dataset.row, a = b.dataset.do;
-  if (a === 'cedit') { editMembership(row); return; }
+  if (a === 'cedit') { editCustomer(row); return; }
   await guard(async () => {
     const map = { lotstatus: () => { const r = rowsCache.find(x => x.id === row); return api('/api/admin/lots/' + row, { method: 'PATCH', body: { status: r.status === 'Closed' ? 'Active' : 'Closed' } }); },
       slotmaint: () => api(`/api/admin/slots/${b.dataset.lot}/${row}`, { method: 'PATCH', body: { status: 'maintenance' } }), slotok: () => api(`/api/admin/slots/${b.dataset.lot}/${row}`, { method: 'PATCH', body: { status: 'available' } }),
@@ -268,10 +268,14 @@ document.addEventListener('click', async e => {
   });
 });
 
-function editMembership(id) {
+function editCustomer(id) {
   const r = rowsCache.find(x => x.id === id); if (!r) return;
   const known = MEMB_ALL.includes(r.membership);
-  sheet(`<form id="mf"><h3>Edit membership</h3><p class="sub">${esc(r.name)} · ${esc(r.plate || '')}</p>
+  sheet(`<form id="mf"><h3>Edit customer</h3><p class="sub">Change any detail, then save.</p>
+    <label class="field"><span>Full name</span><input class="input" name="name" maxlength="60" value="${esc(r.name)}" required></label>
+    <label class="field"><span>Phone</span><input class="input" name="phone" maxlength="30" value="${esc(r.phone || '')}"></label>
+    <label class="field"><span>Plate number</span><input class="input" name="plate" maxlength="20" value="${esc(r.plate || '')}" required></label>
+    <label class="field"><span>Visits</span><input class="input" name="visits" type="number" step="1" min="0" value="${esc(r.visits)}"></label>
     <label class="field"><span>Membership</span><select class="input" name="pick">${MEMB_ALL.map(m => `<option ${known && m === r.membership ? 'selected' : ''}>${esc(m)}</option>`).join('')}<option value="__custom" ${known ? '' : 'selected'}>Other (type your own)…</option></select></label>
     <label class="field" id="mcw" style="${known ? 'display:none' : ''}"><span>Custom membership</span><input class="input" name="custom" maxlength="30" placeholder="e.g. Student, Staff, Gold" value="${known ? '' : esc(r.membership)}"></label>
     <p class="err" id="me" role="alert"></p>
@@ -283,8 +287,9 @@ function editMembership(id) {
     e.preventDefault();
     const membership = f.pick.value === '__custom' ? f.custom.value.trim() : f.pick.value;
     if (!membership) { $('#me').textContent = 'Type a membership name.'; return; }
+    const body = { name: f.name.value, phone: f.phone.value, plate: f.plate.value, visits: f.visits.value === '' ? 0 : f.visits.value, membership };
     const btn = $('.primary', f); btn.disabled = true;
-    try { await api('/api/admin/customers/' + id, { method: 'PATCH', body: { membership } }); closeSheet(); toast('Membership updated.'); route(); }
+    try { await api('/api/admin/customers/' + id, { method: 'PATCH', body }); closeSheet(); toast('Customer updated.'); route(); }
     catch (er) { if (er.status === 401) { closeSheet(); showLogin('Your session ended. Sign in again.'); } else { $('#me').textContent = er.message; btn.disabled = false; } }
   };
 }
