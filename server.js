@@ -2,7 +2,7 @@ const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
 const store = require('./db');
-const db = store.load();
+let db; // filled by store.init() before the server starts
 const save = store.save;
 
 const PORT = process.env.PORT || 3000;
@@ -517,4 +517,7 @@ app.post('/api/chat', async (req, res) => {
 app.use('/api', (req, res) => bad(res, 'Not found', 404));
 app.get('/app', (req, res) => res.sendFile(path.join(__dirname, 'public', 'app.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin', 'index.html')));
-app.listen(PORT, () => console.log(`SmartPark running → http://localhost:${PORT}\n  Customer app  /app\n  Admin console /admin  (login: ${ADMIN_USER} / ${ADMIN_PASS})`));
+store.init().then(d => {
+  db = d;
+  app.listen(PORT, () => console.log(`SmartPark running → http://localhost:${PORT}\n  Customer app  /app\n  Admin console /admin  (login: ${ADMIN_USER} / ${ADMIN_PASS})`));
+}).catch(e => { console.error('Failed to start:', e.message); process.exit(1); });
