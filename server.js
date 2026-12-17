@@ -329,6 +329,14 @@ app.post('/api/admin/customers', (req, res) => {
   db.customers.push(c); save(); res.status(201).json(c);
 });
 // reservations
+app.patch('/api/admin/customers/:id', (req, res) => {
+  const c = db.customers.find(x => x.id === req.params.id); if (!c) return bad(res, 'Customer not found.', 404);
+  const m = String(req.body.membership || '').trim().replace(/\s+/g, ' ');
+  if (!m) return bad(res, 'Choose or type a membership.');
+  if (m.length > 30) return bad(res, 'Keep the membership under 30 characters.');
+  c.membership = m; save(); res.json(c);
+});
+
 const adminRes = r => ({ id: r.id, customer: custName(r.customerId), lot: lotOf(r.lotId).name.replace(/ (Lot|Parking|Garage)$/, ''), code: r.code, arrival: r.arrival, hours: r.hours, status: r.status[0].toUpperCase() + r.status.slice(1), amount: r.amount });
 app.get('/api/admin/reservations', (req, res) => {
   expirePending();

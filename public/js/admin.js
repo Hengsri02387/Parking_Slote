@@ -12,6 +12,7 @@ const num = n => Number(n).toLocaleString('en-US');
 const optsLots = async () => (await api('/api/admin/lots')).map(l => [l.id, l.name]);
 const optsCust = async () => (await api('/api/admin/customers')).rows.map(c => [c.id, `${c.name} · ${c.plate || ''}`]);
 const MEMB = ['Regular', 'Monthly Pass', 'VIP', 'Corporate'];
+const MEMB_ALL = MEMB.concat('Blacklisted');
 const localNow = () => { const d = new Date(Date.now() + 36e5); d.setMinutes(0, 0, 0); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
 
 const ICONS = {
@@ -47,7 +48,8 @@ const PAGES = {
   customers: { t: 'Vehicles & Customers', s: 'Customer profiles and registered vehicles', ep: 'customers', table: 'Customers', filter: MEMB.concat('Blacklisted'), fkey: 'membership',
     stats: (r, d) => [['Customers', num(d.stats.customers), 'Registered profiles'], ['Vehicles', num(d.stats.vehicles), 'Saved plates'], ['Passes / VIP', d.stats.passes, 'Monthly, VIP & Corporate']],
     cols: [['Name', r => esc(r.name), 'b'], ['Phone', r => esc(r.phone)], ['Plate', r => esc(r.plate)], ['Visits', r => r.visits], ['Membership', r => pill(r.membership)]],
-    add: { label: '+ Add customer', title: 'Add customer', sub: 'Create a customer profile with a registered vehicle.', post: 'customers', fields: [['name', 'Full name', 'text', 'Sokha Chan'], ['phone', 'Phone', 'text', '+855 12 345 678'], ['plate', 'Plate number', 'text', 'PP 2A-1234'], ['membership', 'Membership', 'select', MEMB.map(m => [m, m])]] } },
+    actions: r => [['Edit', 'cedit']],
+    add: { label: '+ Add customer', title: 'Add customer', sub: 'Create a customer profile with a registered vehicle.', post: 'customers', fields: [['name', 'Full name', 'text', 'Sokha Chan'], ['phone', 'Phone', 'text', '+855 12 345 678'], ['plate', 'Plate number', 'text', 'PP 2A-1234'], ['membership', 'Membership', 'select', MEMB_ALL.map(m => [m, m])]] } },
   reservations: { t: 'Reservations', s: 'Bookings made in the app and online', ep: 'reservations', table: 'Reservations', filter: ['Confirmed', 'Pending', 'Completed', 'Cancelled', 'Expired'], fkey: 'status',
     stats: (r, d) => [['Total', d.stats.today, 'All statuses'], ['Confirmed', d.stats.confirmed, 'Paid and held'], ['Pending', d.stats.pending, 'Waiting for payment']],
     cols: [['ID', r => esc(r.id), 'b'], ['Customer', r => esc(r.customer)], ['Lot · slot', r => `${esc(r.lot)} · ${esc(r.code)}`], ['Arrival', r => when(r.arrival, true)], ['Duration', r => dur(r.hours)], ['Amount', r => money(r.amount)], ['Status', r => pill(r.status)]],
@@ -255,6 +257,7 @@ document.addEventListener('click', async e => {
     return;
   }
   const b = e.target.closest('[data-do]'); if (!b) return; const row = b.dataset.row, a = b.dataset.do;
+  if (a === 'cedit') { editMembership(row); return; }
   await guard(async () => {
     const map = { lotstatus: () => { const r = rowsCache.find(x => x.id === row); return api('/api/admin/lots/' + row, { method: 'PATCH', body: { status: r.status === 'Closed' ? 'Active' : 'Closed' } }); },
       slotmaint: () => api(`/api/admin/slots/${b.dataset.lot}/${row}`, { method: 'PATCH', body: { status: 'maintenance' } }), slotok: () => api(`/api/admin/slots/${b.dataset.lot}/${row}`, { method: 'PATCH', body: { status: 'available' } }),
@@ -264,6 +267,27 @@ document.addEventListener('click', async e => {
     b.disabled = true; await map[a](); toast('Updated.'); route();
   });
 });
+
+function editMembership(id) {
+  const r = rowsCache.find(x => x.id === id); if (!r) return;
+  const known = MEMB_ALL.includes(r.membership);
+  sheet(`<form id="mf"><h3>Edit membership</h3><p class="sub">${esc(r.name)} · ${esc(r.plate || '')}</p>
+    <label class="field"><span>Membership</span><select class="input" name="pick">${MEMB_ALL.map(m => `<option ${known && m === r.membership ? 'selected' : ''}>${esc(m)}</option>`).join('')}<option value="__custom" ${known ? '' : 'selected'}>Other (type your own)…</option></select></label>
+    <label class="field" id="mcw" style="${known ? 'display:none' : ''}"><span>Custom membership</span><input class="input" name="custom" maxlength="30" placeholder="e.g. Student, Staff, Gold" value="${known ? '' : esc(r.membership)}"></label>
+    <p class="err" id="me" role="alert"></p>
+    <div class="row"><button type="button" class="btn" data-x="cancel">Cancel</button><button class="btn primary">Save</button></div></form>`, { center: true });
+  const f = $('#mf');
+  $('[data-x=cancel]', f).onclick = closeSheet;
+  f.pick.onchange = () => { $('#mcw').style.display = f.pick.value === '__custom' ? '' : 'none'; if (f.pick.value === '__custom') f.custom.focus(); };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const membership = f.pick.value === '__custom' ? f.custom.value.trim() : f.pick.value;
+    if (!membership) { $('#me').textContent = 'Type a membership name.'; return; }
+    const btn = $('.primary', f); btn.disabled = true;
+    try { await api('/api/admin/customers/' + id, { method: 'PATCH', body: { membership } }); closeSheet(); toast('Membership updated.'); route(); }
+    catch (er) { if (er.status === 401) { closeSheet(); showLogin('Your session ended. Sign in again.'); } else { $('#me').textContent = er.message; btn.disabled = false; } }
+  };
+}
 async function openAdd(k) {
   const A = PAGES[k].add;
   const fields = await Promise.all(A.fields.map(async f => { let o = f[3]; if (f[2] === 'select') o = typeof o === 'function' ? await o() : o; return [f[0], f[1], f[2], o, typeof f[4] === 'function' ? f[4]() : f[4]]; }));
